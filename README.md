@@ -1,6 +1,6 @@
 # Відтінки тиші · Shades of Silence
 
-**Сайт:** https://kbdstorage002.github.io/shadesofsilence/
+**Сайт:** https://calmnessuniverse.art/shadesofsilence/
 
 Абстрактне полотно на чорному тлі: кожен день року розмитий в одне поле від чорного до червоного. Що червоніше місце — то більше повітряних тривог було того дня в Україні. Угорі можна обрати рік (2022–2026) і мову; дотик до будь-якої точки показує дату й кількість тривог. Стрілками на клавіатурі можна переходити між днями.
 
@@ -30,3 +30,7 @@ python3 -m http.server 8000
 [Ukrainian air raid sirens dataset](https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset), волонтерські дані eTryvoga. Тривогою вважається кожне оголошення в одному з регіонів України за київським часом; Луганщина й Крим не враховані, бо там тривога постійна. 2022 рік — з 26 лютого, 2026 — до 8 грудня.
 
 Щоб оновити дані, замініть рядок `E` потрібного року в блоці «Дані» в `index.html` (кількості через кому, день за днем; `s` — зсув першого дня від 1 січня).
+
+## Публікація
+
+Кожен пуш у `main`, що змінює `index.html`, через GitHub Actions ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) заливає сайт на хостинг у папку `shadesofsilence/`. Потрібні секрети репозиторію: `DEPLOY_PROTOCOL`, `DEPLOY_HOST`, `DEPLOY_PORT` (необов'язково), `DEPLOY_USER`, `DEPLOY_PASSWORD`, `DEPLOY_DIR` — повний шлях до папки `shadesofsilence` на хостингу.
