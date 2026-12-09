@@ -33,4 +33,4 @@ python3 -m http.server 8000
 
 ## Публікація
 
-Кожен пуш у `main`, що змінює `index.html`, через GitHub Actions ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) заливає сайт на хостинг у папку `shadesofsilence/`. Потрібні секрети репозиторію: `DEPLOY_PROTOCOL`, `DEPLOY_HOST`, `DEPLOY_PORT` (необов'язково), `DEPLOY_USER`, `DEPLOY_PASSWORD`, `DEPLOY_DIR` — повний шлях до папки `shadesofsilence` на хостингу.
+Сайт живе на https://calmnessuniverse.art/shadesofsilence/ і публікується з репозиторію [calmnessuniverse](https://github.com/kbdstorage002/calmnessuniverse), папка `shadesofsilence/`: кожен пуш туди сам заливає її на хостинг. Щоб оновити сайт, змініть `shadesofsilence/index.html` у тому репозиторії.
