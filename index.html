@@ -79,7 +79,6 @@ footer a { color: inherit; }
   <p id="f1">Тривогою вважається кожне оголошення в одному з регіонів України, за київським часом. Луганщини й Криму в розрахунку немає, бо там тривога постійна. Шкала кольору своя для кожного року: найтихіший день року чорний, найважчий — найчервоніший.</p>
   <p id="f2">2022 рік показано з 26 лютого, першого повного дня записів. 2026 рік — до 8 грудня.</p>
   <p id="f3">Дані: <a href="https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset">Ukrainian air raid sirens dataset</a>, волонтерські дані eTryvoga.</p>
-  <p id="f4">Код сайту: <a href="https://github.com/kbdstorage002/shadesofsilence">GitHub</a></p>
 </footer>
 
 <script>
@@ -110,7 +109,6 @@ window.ALERTS = {
   const TR = ["тривога", "тривоги", "тривог"];
   const DN = ["день", "дні", "днів"];
   const DATA_LINK = '<a href="https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset">Ukrainian air raid sirens dataset</a>';
-  const CODE_LINK = '<a href="https://github.com/kbdstorage002/shadesofsilence">GitHub</a>';
 
   window.I18N = {
     uk: {
@@ -124,7 +122,6 @@ window.ALERTS = {
       f1: "Тривогою вважається кожне оголошення в одному з регіонів України, за київським часом. Луганщини й Криму в розрахунку немає, бо там тривога постійна. Шкала кольору своя для кожного року: найтихіший день року чорний, найважчий — найчервоніший.",
       f2: "2022 рік показано з 26 лютого, першого повного дня записів. 2026 рік — до 8 грудня.",
       f3: `Дані: ${DATA_LINK}, волонтерські дані eTryvoga.`,
-      f4: `Код сайту: ${CODE_LINK}`,
       other: "English",
       months: ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"],
       locale: "uk-UA",
@@ -143,7 +140,6 @@ window.ALERTS = {
       f1: "An alert is each announcement in one of Ukraine’s regions, in Kyiv time. Luhansk oblast and Crimea are left out because the alert there never ends. Each year has its own colour scale: the quietest day of the year is black, the hardest is the reddest.",
       f2: "2022 starts on 26 February, the first full day of records. 2026 runs to 8 December.",
       f3: `Data: ${DATA_LINK}, volunteer data from eTryvoga.`,
-      f4: `Site source: ${CODE_LINK}`,
       other: "Українська",
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
       locale: "en-US",
@@ -270,7 +266,7 @@ window.ALERTS = {
     document.title = X.title;
     $("ttl").textContent = X.title;
     $("red").textContent = X.red;
-    for (const k of ["f1", "f2", "f3", "f4"]) $(k).innerHTML = X[k];
+    for (const k of ["f1", "f2", "f3"]) $(k).innerHTML = X[k];
     yrs.setAttribute("aria-label", X.years);
     wall.setAttribute("aria-label", X.wall);
     yrs.innerHTML = YRS.map(v => `<a href="#${tag(v)}" data-y="${v}">${v}</a>`).join("");
