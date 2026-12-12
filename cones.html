@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Відтінки тиші · 3D</title>
+<meta name="description" content="Кожен день року — конус: що вищий, то більше повітряних тривог було того дня в Україні. Модель можна крутити й наближати.">
+<link rel="canonical" href="https://calmnessuniverse.art/shadesofsilence/cones.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calmness Universe">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://calmnessuniverse.art/shadesofsilence/cones.html">
+<meta property="og:title" content="Відтінки тиші · 3D">
+<meta property="og:description" content="Кожен день року — конус: що вищий, то більше повітряних тривог було того дня в Україні.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/analytics.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий, як порожня галерея
+   IDEA: крапки полотна виростають у конуси — спершу видно згори, потім можна нахилити
+   PICTURE: рік — квадрат із конусів від темного до червоного
+   COLOUR and TYPE: чорне тло, червоний лише для тривог і посилань; Cormorant Garamond, Inter Light
+   LAYOUT: роки, заголовок, короткий опис, рядок обраного дня, модель */
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --ink: #e8e8e6;
+  --mute: #7c7c78;
+  --red: #eb1c18;
+  --hair: rgba(255, 255, 255, .14);
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 300 15px/1.6 Inter, system-ui, sans-serif; overflow-x: clip; }
+.band { padding: clamp(36px, 6vw, 88px) max(5vw, 16px) clamp(28px, 4vw, 48px); max-width: 1180px; margin: 0 auto; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 22px; margin: 0 0 26px; }
+.links { display: flex; gap: 4px 22px; }
+.lang { color: var(--mute); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; padding: 8px 0; font: 400 clamp(17px, 1.8vw, 19px)/1.3 var(--serif); }
+.lang:hover, .lang:focus-visible { color: var(--ink); }
+.years { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; font: 400 clamp(19px, 2vw, 22px)/1.3 var(--serif); }
+.years a { color: var(--red); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; padding: 8px 0; }
+.years a[aria-current=page] { color: var(--ink); text-decoration: none; }
+.years a:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+h1 { font: 400 clamp(40px, 6vw, 64px)/1.02 var(--serif); margin: 0 0 18px; letter-spacing: -.01em; }
+.lede { font: 400 clamp(19px, 2vw, 22px)/1.45 var(--serif); max-width: 32em; margin: 0; color: var(--ink); }
+
+/* Caption of the selected day */
+.cap { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 18px max(5vw, 16px); max-width: 1180px; margin: 0 auto; }
+.cap p { margin: 0; font: italic 400 clamp(20px, 2.4vw, 26px)/1.3 var(--serif); min-height: 2.6em; white-space: pre-line; }
+.cap p.idle { color: var(--mute); }
+.cap .dt { color: var(--red); }
+
+/* Model */
+.stage { position: relative; width: 100%; height: min(78vh, 760px, calc(100vw + 72px)); min-height: 320px; margin: 8px 0 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.stage.drag { cursor: grabbing; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.stage:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+.hint { position: absolute; left: max(5vw, 16px); bottom: 14px; margin: 0; font-size: 12px; color: var(--mute); pointer-events: none; transition: opacity .8s ease; }
+.hint.off { opacity: 0; }
+.nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: italic 400 22px/1.4 var(--serif); color: var(--mute); }
+
+/* Legend + footer */
+.scale { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 1180px; margin: 0 auto; padding: 36px max(5vw, 16px) 0; font-size: 13px; color: var(--mute); }
+.scale i { flex: 0 1 240px; height: 10px; background: linear-gradient(90deg, #2a0504, #7a0e0b 45%, #eb1c18); box-shadow: inset 0 0 0 1px var(--hair); }
+.scale span { white-space: nowrap; }
+footer { max-width: 1180px; margin: 0 auto; padding: 22px max(5vw, 16px) 56px; font-size: 13px; color: var(--mute); }
+footer p { margin: 0 0 6px; max-width: 60em; }
+footer a { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="top"><nav class="years" id="years" aria-label="Рік"></nav><div class="links"><a class="lang" id="flat" href="index.html#2025">Полотно</a><a class="lang" id="lang" href="#en-2025" lang="en">English</a></div></div>
+  <h1 id="ttl">Відтінки тиші</h1>
+  <p class="lede"><span id="days">365 днів 2025 року.</span><br><span id="red">Вищий конус — більше тривог.</span></p>
+</header>
+<div class="cap"><p id="cap" class="idle" aria-live="polite">Наведіть або торкніться конуса</p></div>
+
+<div class="stage" id="stage" tabindex="0" role="img" aria-label="Тривимірна модель: кожен день року — конус. Стрілками можна переходити між днями."><canvas id="cv"></canvas><p class="hint" id="hint">Тягніть, щоб нахилити й покрутити · коліщатко, щипок або два пальці — наблизити</p></div>
+<div class="scale"><span id="mn">0 за добу</span><i></i><span id="mx">194 за добу</span></div>
+<footer>
+  <p id="f1">Тривогою вважається кожне оголошення в одному з регіонів України, за київським часом. Луганщини й Криму в розрахунку немає, бо там тривога постійна. Висота й колір конусів спільні для всіх років, тож роки можна порівнювати між собою. Кожен рік — квадрат: дні йдуть рядами зліва направо й згори вниз, як на полотні.</p>
+  <p id="f2">2022 рік показано з 26 лютого, першого повного дня записів. 2026 рік — до 8 грудня.</p>
+  <p id="f3">Дані: <a href="https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset">Ukrainian air raid sirens dataset</a>, волонтерські дані eTryvoga.</p>
+</footer>
+
+<script>
+// ===== Дані =====
+// Копія блоку «Дані» з index.html: оновлюючи дані, змініть обидва файли.
+// Кількість повітряних тривог за добу (київський час), по роках.
+// s — зсув першого дня від 1 січня (2022 починається з 26 лютого, тобто s=56).
+// E — кількість тривог для кожного дня поспіль.
+// Джерело: https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset (волонтерські дані eTryvoga).
+window.ALERTS = {
+  "2022": { s: 56, E: "42,64,72,91,79,69,64,57,64,69,34,52,57,74,55,72,70,73,74,60,62,51,47,98,121,55,56,70,59,49,63,110,57,62,40,61,80,84,70,54,65,56,50,50,54,40,21,68,93,115,45,99,43,45,72,34,62,55,93,48,54,49,44,37,22,37,74,54,75,62,63,119,50,26,28,62,46,32,64,39,72,52,14,76,45,63,108,46,91,61,80,50,32,44,29,64,25,65,50,47,30,51,47,51,25,46,30,36,57,35,68,9,61,43,42,29,32,88,48,88,93,70,60,25,18,23,18,38,15,62,36,46,11,21,18,17,51,45,68,63,71,20,52,30,21,13,12,58,53,60,56,33,86,50,43,46,28,37,21,28,49,17,48,103,28,33,80,43,59,21,51,50,60,61,25,100,49,50,55,188,40,29,20,45,64,35,61,37,79,34,58,47,57,65,30,38,50,89,35,41,66,82,64,49,26,25,41,40,89,40,37,43,42,27,34,44,78,48,33,55,49,33,64,22,34,66,45,51,63,60,32,45,74,86,57,47,46,60,65,17,38,20,117,53,21,37,18,65,55,39,26,57,51,19,44,45,52,38,33,64,75,41,49,37,39,13,17,31,9,9,38,12,13,15,11,18,50,25,35,20,40,37,37,26,35,34,25,20,37,25,34,27,29,32,64,22,48,20,57,56,34,29,63,17,36,60,45,53,41" },
+  "2023": { s: 0, E: "62,36,31,45,24,50,35,17,34,22,23,21,13,61,30,21,23,15,43,53,14,26,17,61,89,58,42,40,28,36,92,24,18,66,56,35,32,34,54,57,105,33,19,26,40,28,77,94,47,45,48,30,46,54,43,92,30,63,41,49,68,59,61,52,65,93,15,72,68,18,22,57,148,80,47,57,70,21,44,33,66,52,44,35,25,45,35,19,44,26,23,33,27,57,26,31,27,32,19,26,31,32,36,27,34,46,27,37,30,28,84,22,29,29,25,54,34,77,33,25,53,48,56,59,46,39,40,63,54,36,53,37,68,58,74,71,65,89,58,56,32,76,39,40,29,55,29,45,80,37,20,69,73,27,69,71,64,57,68,47,54,47,35,67,87,89,56,48,28,35,54,44,43,89,62,27,36,40,37,46,23,28,54,49,49,47,62,60,35,24,46,83,51,62,62,54,55,40,49,73,85,63,31,42,48,55,67,55,51,45,47,79,118,112,57,59,121,64,47,68,128,63,58,43,50,50,103,47,129,67,62,30,38,54,52,71,163,42,55,58,50,65,36,44,28,32,67,42,56,62,53,31,43,52,44,44,26,31,52,62,77,72,55,93,50,58,43,59,98,45,44,78,73,58,52,38,63,57,48,47,22,38,31,66,52,54,46,55,55,55,74,84,47,54,68,75,88,66,38,37,70,78,65,88,56,80,47,55,57,43,57,77,35,76,66,40,60,69,64,46,54,59,43,33,52,41,41,48,50,20,40,96,27,74,47,71,71,47,63,61,63,60,29,52,34,27,43,117,43,70,53,27,38,92,57,73,49,60,50,90,64,66,92,78,99" },
+  "2024": { s: 0, E: "105,87,63,63,64,74,67,64,58,52,46,48,87,61,49,50,89,76,31,45,64,76,93,70,29,56,31,43,55,82,98,41,53,75,21,36,43,90,59,78,57,46,33,42,64,100,81,66,30,50,63,73,61,51,42,81,78,71,60,44,62,43,59,56,70,101,81,94,68,76,101,103,58,123,94,74,95,68,89,66,53,88,86,92,79,62,77,98,94,102,92,55,36,43,87,72,83,53,89,67,76,60,79,55,29,59,64,54,63,108,106,30,69,82,47,111,69,95,49,52,60,61,58,135,92,57,70,36,94,75,78,65,85,127,57,63,44,96,62,97,125,64,89,89,101,74,109,44,78,86,53,72,112,60,55,75,116,63,80,45,64,61,66,97,54,144,77,33,53,52,96,83,138,95,64,119,73,56,98,54,82,66,113,79,61,69,65,77,42,126,79,85,124,62,69,57,78,71,94,74,43,53,56,60,54,73,61,51,68,54,38,70,85,76,72,70,29,86,69,73,70,82,53,76,58,109,91,98,111,75,93,65,75,77,43,50,82,70,67,79,64,75,51,68,68,78,80,81,85,87,75,47,67,61,83,69,56,79,51,69,62,53,71,116,66,70,64,67,61,128,68,60,50,93,56,74,72,70,45,63,90,61,74,92,79,41,31,39,82,81,52,58,60,59,108,74,56,70,90,71,63,62,43,53,60,67,74,67,34,78,63,55,78,74,62,71,73,66,49,45,71,84,86,64,61,70,49,18,59,66,78,66,70,56,30,49,49,67,48,60,71,45,57,48,38,19,27,68,94,62,37,54,66,55,101,90,54,84,70,73,52,31,24,27,77,71" },
+  "2025": { s: 0, E: "77,83,108,56,80,67,35,71,51,57,41,98,53,61,63,56,41,77,63,68,70,62,53,69,49,40,50,68,66,53,60,59,82,40,48,70,81,64,61,84,83,86,67,48,63,29,61,54,63,61,66,50,50,62,77,56,62,43,64,53,48,77,43,64,66,60,91,52,58,42,56,66,76,53,43,40,46,57,62,62,58,59,44,36,47,56,41,51,54,46,27,52,68,68,48,79,56,53,85,84,29,51,60,62,40,77,90,104,56,8,75,37,66,60,57,56,60,71,44,76,62,56,56,63,68,74,68,36,22,25,65,45,70,50,47,82,42,38,39,47,59,84,99,65,71,47,73,52,47,48,57,75,58,102,66,55,63,62,47,90,61,65,39,43,41,68,47,72,49,65,50,74,54,59,63,50,30,91,65,51,75,65,51,65,82,98,84,84,48,86,82,76,72,46,66,100,74,41,56,75,56,82,49,47,103,71,69,46,113,58,83,106,55,98,47,130,53,39,68,81,65,58,68,76,53,78,99,60,52,91,81,80,94,48,41,48,66,43,51,101,62,93,54,73,47,84,76,55,98,85,93,53,97,79,69,91,72,53,66,61,54,66,88,43,91,53,85,57,63,61,95,58,91,68,65,99,69,68,81,87,66,70,101,63,59,69,69,58,95,49,84,72,73,80,107,78,61,71,69,62,60,67,90,49,110,92,115,59,90,94,73,85,90,77,62,82,71,133,105,78,66,85,70,60,72,65,71,86,109,77,88,77,98,44,80,57,83,56,60,109,85,61,60,42,74,78,136,74,63,81,93,77,100,75,62,75,92,90,94,75,106,46,61,83,113" },
+  "2026": { s: 0, E: "107,63,81,83,88,81,66,74,66,87,74,100,131,101,116,128,93,90,89,137,92,83,85,112,88,83,95,91,70,68,51,102,90,100,100,91,108,105,99,96,98,82,121,105,55,88,87,124,74,92,61,69,75,80,68,78,110,97,90,79,77,100,84,81,84,110,102,103,89,105,120,94,118,100,130,103,147,105,104,105,97,97,119,108,80,93,116,151,192,132,112,130,121,99,79,94,104,83,102,106,70,42,107,108,121,108,114,82,106,95,113,109,101,91,110,81,76,91,97,129,124,109,82,108,144,66,139,105,39,49,39,87,167,85,151,125,129,119,160,104,102,101,93,108,115,105,147,103,157,101,116,90,112,124,118,110,90,126,140,81,89,118,106,98,79,75,73,71,114,104,122,194,112,154,113,95,140,85,109,99,126,83,131,92,76,112,130,113,134,80,117,113,84,102,118,105,116,124,115,105,108,90,103,149,117,117,111,105,101,102,104,126,124,110,104,100,111,92,113,112,110,122,117,131,121,104,96,108,115,136,95,142,107,135,124,134,130,122,166,171,170,170,159,171,166,179,139,131,86,76,94,96,96,101,98,87,77,114,106,131,123,118,137,114,134,161,107,144,113,107,101,139,114,107,111,110,120,105,114,123,120,147,185,168,164,141,138,165,161,148,144,152,180,164,169,187,131,183,160,116,107,103,96,70,77,130,140,117,118,126,138,129,143,131,148,156,153,141,177,149,120,157,149,126,115,106,146,141,118,136,135,112,139,131,133,87,85,50,154,88,91,134" }
+};
+</script>
+<script>
+// ===== Тексти =====
+(() => {
+  const plural = (n, f) => {
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return f[0];
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return f[1];
+    return f[2];
+  };
+  const AL = ["повітряна тривога", "повітряні тривоги", "повітряних тривог"];
+  const TR = ["тривога", "тривоги", "тривог"];
+  const DN = ["день", "дні", "днів"];
+  const DATA_LINK = '<a href="https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset">Ukrainian air raid sirens dataset</a>';
+
+  window.I18N = {
+    uk: {
+      title: "Відтінки тиші",
+      doc: "Відтінки тиші · 3D",
+      red: "Вищий конус — більше тривог.",
+      idle: "Наведіть або торкніться конуса",
+      hint: "Тягніть, щоб нахилити й покрутити · коліщатко, щипок або два пальці — наблизити",
+      nogl: "Цей браузер не вміє показувати тривимірну графіку.",
+      flat: "Полотно",
+      per: "за добу",
+      years: "Рік",
+      yearLabel: "За рік",
+      stage: "Тривимірна модель: кожен день року — конус. Стрілками можна переходити між днями.",
+      f1: "Тривогою вважається кожне оголошення в одному з регіонів України, за київським часом. Луганщини й Криму в розрахунку немає, бо там тривога постійна. Висота й колір конусів спільні для всіх років, тож роки можна порівнювати між собою. Кожен рік — квадрат: дні йдуть рядами зліва направо й згори вниз, як на полотні.",
+      f2: "2022 рік показано з 26 лютого, першого повного дня записів. 2026 рік — до 8 грудня.",
+      f3: `Дані: ${DATA_LINK}, волонтерські дані eTryvoga.`,
+      other: "English",
+      months: ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"],
+      locale: "uk-UA",
+      days: (n, y) => `${n} ${plural(n, DN)} ${y} року.`,
+      dayAlerts: n => `${n} ${plural(n, AL)} в Україні.`,
+      yearAlerts: (t, s) => `${s} ${plural(t, TR)}`,
+    },
+    en: {
+      title: "Shades of Silence",
+      doc: "Shades of Silence · 3D",
+      red: "A taller cone means more alerts.",
+      idle: "Hover over or touch a cone",
+      hint: "Drag to tilt and turn · wheel, pinch or two fingers to zoom",
+      nogl: "This browser cannot show 3D graphics.",
+      flat: "Canvas",
+      per: "per day",
+      years: "Year",
+      yearLabel: "In the year",
+      stage: "A 3D model: each day of the year is a cone. Use the arrow keys to move between days.",
+      f1: "An alert is each announcement in one of Ukraine’s regions, in Kyiv time. Luhansk oblast and Crimea are left out because the alert there never ends. Cone height and colour share one scale across all years, so the years can be compared. Each year is a square: the days run in rows, left to right and top to bottom, as on the canvas.",
+      f2: "2022 starts on 26 February, the first full day of records. 2026 runs to 8 December.",
+      f3: `Data: ${DATA_LINK}, volunteer data from eTryvoga.`,
+      other: "Українська",
+      months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      locale: "en-US",
+      days: (n, y) => `${n} days of ${y}.`,
+      dayAlerts: n => `${n} air raid alert${n === 1 ? "" : "s"} in Ukraine.`,
+      yearAlerts: (t, s) => `${s} alert${t === 1 ? "" : "s"}`,
+    },
+  };
+})();
+</script>
+<script>
+// ===== Модель =====
+// Кожен день — конус; рік — квадрат із рядів днів, x — стовпчик, z — ряд.
+(() => {
+  const Y = window.ALERTS;
+  const TX = window.I18N;
+  for (const y in Y) {
+    if (typeof Y[y].E === "string") Y[y].E = Y[y].E.split(",").map(Number);
+    Y[y].total = Y[y].E.reduce((a, b) => a + b, 0);
+  }
+  const YRS = Object.keys(Y).map(Number);
+  const GMAX = Math.max(...YRS.map(y => Math.max(...Y[y].E)));
+  const DEFAULT_YEAR = 2025;
+  const DUR = 3000;      // тривалість росту, мс
+  const HMAX = 12;       // висота найвищого конуса за всі роки
+  const R = .3;          // радіус основи (крок сітки — 1)
+  const SEG = 32;        // сегментів по колу
+  const BG = [0, 0, 0];
+
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), cv = $("cv"), cap = $("cap"), yrs = $("years"), hint = $("hint");
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let lang = "uk", yr = DEFAULT_YEAR, E = Y[yr].E;
+  let D = [];            // дні: {x, z, h, t}
+  let X0 = 0, X1 = 0, Z0 = 0, Z1 = 0, cols = 1; // межі квадрата
+  let sel = -1, hov = -1, t0 = 0, el = Infinity, dirty = true;
+  let cam = { yaw: -.62, pitch: .42, dist: 60, tx: 0, ty: 1.5, tz: 0 };
+  let M = null, eye = [0, 0, 0], W = 1, H = 1;
+
+  // ---------- WebGL ----------
+  const gl = cv.getContext("webgl", { antialias: true, alpha: false });
+  if (!gl) {
+    const p = document.createElement("p");
+    p.className = "nogl"; p.id = "nogl"; p.textContent = TX.uk.nogl;
+    stage.append(p);
+  }
+
+  const VS = `
+    attribute vec2 aC; attribute vec2 aL; attribute vec3 aD;
+    uniform mat4 uM; uniform float uEl, uDur, uR, uSel, uHov;
+    varying vec3 vN, vC, vP; varying float vY;
+    void main() {
+      float h = aD.x, t = aD.y;
+      float f = 1.0, d = uDur * max(t, .0001);
+      if (uEl < d) { f = uEl / d; f = 1.0 - (1.0 - f) * (1.0 - f); }
+      float hc = max(h * f, .02);
+      float r = uR * (1.0 - aL.y);
+      vec3 p = vec3(aC.x + r * cos(aL.x), aL.y * hc, aC.y + r * sin(aL.x));
+      vN = normalize(vec3(cos(aL.x) * hc, uR, sin(aL.x) * hc));
+      float k = pow(t * f, .8);
+      vec3 c = mix(vec3(.17, .02, .015), vec3(.92, .11, .09), k);
+      if (abs(aD.z - uHov) < .5) c = mix(c, vec3(1.0, .5, .45), .45);
+      if (abs(aD.z - uSel) < .5) c = vec3(.93, .92, .9);
+      vC = c; vY = aL.y; vP = p;
+      gl_Position = uM * vec4(p, 1.0);
+    }`;
+  const FS = `
+    precision mediump float;
+    varying vec3 vN, vC, vP; varying float vY;
+    uniform vec3 uEye; uniform float uF0, uF1;
+    void main() {
+      vec3 n = normalize(vN);
+      vec3 l = normalize(vec3(-.45, .8, .55));
+      vec3 v = normalize(uEye - vP);
+      float dif = max(dot(n, l), 0.0);
+      float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+      float spec = pow(max(dot(n, normalize(l + v)), 0.0), 40.0);
+      vec3 c = vC * (.28 + .8 * dif) + vec3(.25, .06, .05) * rim * vY + vec3(.35) * spec;
+      float fog = clamp((length(vP - uEye) - uF0) / uF1, 0.0, .88);
+      gl_FragColor = vec4(mix(c, vec3(0.0), fog), 1.0);
+    }`;
+  const VSG = `
+    attribute vec2 aP; uniform mat4 uM; varying vec2 vP;
+    void main() { vP = aP; gl_Position = uM * vec4(aP.x, -.002, aP.y, 1.0); }`;
+  const FSG = `
+    precision mediump float; varying vec2 vP; uniform vec4 uB;
+    void main() {
+      vec2 e = min(vP - uB.xy, uB.zw - vP);
+      float a = smoothstep(0.0, 1.2, min(e.x, e.y));
+      gl_FragColor = vec4(vec3(.045) * a, 1.0);
+    }`;
+
+  function prog(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    const u = {}, a = {};
+    const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), na = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES);
+    for (let i = 0; i < nu; i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+    for (let i = 0; i < na; i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n); }
+    return { p, u, a };
+  }
+
+  let P, G, buf, gbuf, nVerts = 0, bounds = [0, 0, 0, 0];
+  if (gl) {
+    P = prog(VS, FS); G = prog(VSG, FSG);
+    buf = gl.createBuffer(); gbuf = gl.createBuffer();
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(BG[0], BG[1], BG[2], 1);
+  }
+
+  // ---------- Матриці ----------
+  const persp = (fy, a, n, f) => {
+    const t = 1 / Math.tan(fy / 2), r = 1 / (n - f);
+    return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * r, -1, 0, 0, 2 * f * n * r, 0];
+  };
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const look = (e, c, up) => {
+    const z = norm(sub(e, c)), x = norm(cross(up, z)), y = cross(z, x);
+    return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+  };
+  const mul = (a, b) => {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  };
+  const FOV = .3;  // вузький кут: згори конуси майже не розходяться віялом
+  const TOP = Math.PI / 2; // камера рівно згори
+
+  function matrix(c) {
+    const cp = Math.cos(c.pitch);
+    const e = [c.tx + c.dist * cp * Math.sin(c.yaw), c.ty + c.dist * Math.sin(c.pitch), c.tz + c.dist * cp * Math.cos(c.yaw)];
+    const sp = Math.sin(c.pitch), up = [-sp * Math.sin(c.yaw), cp, -sp * Math.cos(c.yaw)];
+    const m = mul(persp(FOV, W / H, Math.max(.1, c.dist / 200), c.dist * 4 + 100), look(e, [c.tx, c.ty, c.tz], up));
+    return [m, e];
+  }
+
+  // точка світу → [x, y] у пікселях і глибина w
+  const proj = (m, x, y, z) => {
+    const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+    const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+    const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+    if (cw <= 1e-4) return null;
+    return [(cx / cw * .5 + .5) * W, (1 - (cy / cw * .5 + .5)) * H, cw];
+  };
+
+  // Спершу дивимося згори; підбираємо відстань, з якої весь квадрат уміщується в кадр.
+  function fit() {
+    const hTop = Math.max(...D.map(d => d.h), 1);
+    const pts = [];
+    for (const x of [X0 - .6, X1 + .6]) for (const z of [Z0 - .6, Z1 + .6]) for (const y of [0, hTop]) pts.push([x, y, z]);
+    const c = { ...cam, yaw: 0, pitch: TOP, tx: 0, ty: 0, tz: 0 };
+    const pad = W < 600 ? .96 : .9;
+    for (c.dist = 6; c.dist < 400; c.dist *= 1.04) {
+      const [m] = matrix(c);
+      if (pts.every(p => {
+        const s = proj(m, ...p);
+        return s && s[0] > W * (1 - pad) / 2 && s[0] < W * (1 + pad) / 2 && s[1] > H * (1 - pad) / 2 && s[1] < H * (1 + pad) / 2;
+      })) break;
+    }
+    Object.assign(cam, c);
+  }
+
+  // ---------- Сцена року ----------
+  const date = i => {
+    const d = new Date(yr, 0, 1 + Y[yr].s + i);
+    return d.getDate() + " " + TX[lang].months[d.getMonth()];
+  };
+
+  // Рік — квадрат: дні йдуть рядами зліва направо, згори вниз, як на полотні.
+  function build() {
+    cols = Math.ceil(Math.sqrt(E.length));
+    const rows = Math.ceil(E.length / cols);
+    X1 = (cols - 1) / 2; X0 = -X1;
+    Z1 = (rows - 1) / 2; Z0 = -Z1;
+    D = E.map((n, i) => ({ x: i % cols + X0, z: Math.floor(i / cols) + Z0, h: HMAX * n / GMAX, t: n / GMAX }));
+
+    if (!gl) return;
+    const V = 7, a = new Float32Array(D.length * SEG * 3 * V);
+    let o = 0;
+    D.forEach((d, i) => {
+      for (let k = 0; k < SEG; k++) {
+        const a0 = k / SEG * Math.PI * 2, a1 = (k + 1) / SEG * Math.PI * 2;
+        for (const [ang, yy] of [[a0, 0], [(a0 + a1) / 2, 1], [a1, 0]]) {
+          a[o++] = d.x; a[o++] = d.z; a[o++] = ang; a[o++] = yy; a[o++] = d.h; a[o++] = d.t; a[o++] = i;
+        }
+      }
+    });
+    nVerts = D.length * SEG * 3;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+
+    bounds = [X0 - 1.6, Z0 - 1.6, X1 + 1.6, Z1 + 1.6];
+    const [x0, z0, x1, z1] = bounds;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gbuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, z0, x1, z0, x1, z1, x0, z0, x1, z1, x0, z1]), gl.STATIC_DRAW);
+  }
+
+  // поточна висота конуса з урахуванням росту
+  const hNow = d => {
+    let f = 1;
+    const dd = DUR * Math.max(d.t, 1e-4);
+    if (el < dd) { f = el / dd; f = 1 - (1 - f) * (1 - f); }
+    return Math.max(d.h * f, .02);
+  };
+
+  function render(now) {
+    raf = 0;
+    if (t0) el = now - t0;
+    const growing = el < DUR;
+    const spinning = coast(now);
+    [M, eye] = matrix(cam);
+
+    if (gl) {
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      gl.useProgram(G.p);
+      gl.uniformMatrix4fv(G.u.uM, false, M);
+      gl.uniform4fv(G.u.uB, bounds);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gbuf);
+      gl.enableVertexAttribArray(G.a.aP);
+      gl.vertexAttribPointer(G.a.aP, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(G.a.aP);
+
+      gl.useProgram(P.p);
+      gl.uniformMatrix4fv(P.u.uM, false, M);
+      gl.uniform1f(P.u.uEl, Math.min(el, 1e7));
+      gl.uniform1f(P.u.uDur, DUR);
+      gl.uniform1f(P.u.uR, R);
+      gl.uniform1f(P.u.uSel, sel);
+      gl.uniform1f(P.u.uHov, hov);
+      gl.uniform3fv(P.u.uEye, eye);
+      gl.uniform1f(P.u.uF0, cam.dist * .7);
+      gl.uniform1f(P.u.uF1, cam.dist * 1.6 + 10);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      const st = 7 * 4;
+      for (const [n, sz, off] of [["aC", 2, 0], ["aL", 2, 8], ["aD", 3, 16]]) {
+        gl.enableVertexAttribArray(P.a[n]);
+        gl.vertexAttribPointer(P.a[n], sz, gl.FLOAT, false, st, off);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, nVerts);
+    }
+
+    if (growing) { t0 = t0 || now; frame(); } else { t0 = 0; el = Infinity; }
+    if (spinning) frame();
+  }
+
+  // ---------- Інерція ----------
+  // Після того як модель відпустили, вона ще трохи докручується й плавно зупиняється.
+  const SPIN_TAU = 420; // мс, за які швидкість спадає в e разів
+  const spin = { yaw: 0, pitch: 0, t: 0, on: false, last: 0 };
+  function coast(now) {
+    if (!spin.on) return false;
+    const dt = Math.min(50, now - (spin.t || now));
+    spin.t = now;
+    cam.yaw += spin.yaw * dt;
+    const p = cam.pitch + spin.pitch * dt;
+    clampCamPitch(p);
+    if (cam.pitch !== p) spin.pitch = 0; // уперлися в межу нахилу
+    const k = Math.exp(-dt / SPIN_TAU);
+    spin.yaw *= k; spin.pitch *= k;
+    if (Math.abs(spin.yaw) + Math.abs(spin.pitch) < 2e-5) spin.on = false;
+    return spin.on;
+  }
+  const stopSpin = () => { spin.on = false; spin.yaw = spin.pitch = 0; };
+
+  let raf = 0;
+  const frame = () => { if (!raf) raf = requestAnimationFrame(render); };
+
+  function size() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+
+  // ---------- Вибір дня ----------
+  function hit(px, py) {
+    if (!M) return -1;
+    let best = -1, bw = Infinity;
+    D.forEach((d, i) => {
+      const b = proj(M, d.x, 0, d.z), a = proj(M, d.x, hNow(d), d.z), e = proj(M, d.x + R, 0, d.z);
+      if (!a || !b || !e) return;
+      const rp = Math.max(4, Math.hypot(e[0] - b[0], e[1] - b[1]) * 1.05);
+      const vx = a[0] - b[0], vy = a[1] - b[1], L2 = vx * vx + vy * vy;
+      const u = L2 ? Math.max(0, Math.min(1, ((px - b[0]) * vx + (py - b[1]) * vy) / L2)) : 0;
+      const dist = Math.hypot(px - b[0] - u * vx, py - b[1] - u * vy);
+      const lim = Math.max(3, rp * (1 - u * .85));
+      const w = b[2] + (a[2] - b[2]) * u;
+      if (dist < lim && w < bw) { bw = w; best = i; }
+    });
+    return best;
+  }
+
+  const red = text => { const s = document.createElement("span"); s.className = "dt"; s.textContent = text; return s; };
+
+  function show(i) {
+    const X = TX[lang];
+    if (i < 0) {
+      if (sel >= 0) return show(sel);
+      cap.classList.add("idle"); cap.textContent = X.idle; return;
+    }
+    const t = Y[yr].total;
+    cap.classList.remove("idle");
+    cap.replaceChildren(
+      red(date(i)), ` — ${X.dayAlerts(E[i])}\n`,
+      red(X.yearLabel), ` — ${X.yearAlerts(t, t.toLocaleString(X.locale))}`,
+    );
+  }
+
+  function pick(i) {
+    sel = Math.max(0, Math.min(E.length - 1, i));
+    show(sel); frame();
+  }
+
+  // ---------- Керування ----------
+  const ptrs = new Map();
+  let moved = 0, pinch = null;
+  const clampCamPitch = p => { cam.pitch = Math.max(.06, Math.min(TOP, p)); };
+  const clampCam = () => {
+    clampCamPitch(cam.pitch);
+    cam.dist = Math.max(3, Math.min(320, cam.dist));
+    cam.tx = Math.max(X0 - 4, Math.min(X1 + 4, cam.tx));
+    cam.tz = Math.max(Z0 - 4, Math.min(Z1 + 4, cam.tz));
+  };
+  const zoom = f => { cam.dist *= f; clampCam(); frame(); };
+  const quiet = () => hint.classList.add("off");
+  const local = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+  function pan(dx, dy) {
+    const k = cam.dist * 2 * Math.tan(FOV / 2) / H;
+    const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+    const f = 1 / Math.max(.3, Math.sin(cam.pitch));
+    cam.tx -= (dx * cy + dy * sy * f) * k;
+    cam.tz -= (-dx * sy + dy * cy * f) * k;
+    clampCam();
+  }
+
+  const two = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+
+  stage.addEventListener("pointerdown", e => {
+    stage.setPointerCapture(e.pointerId);
+    const [x, y] = local(e);
+    ptrs.set(e.pointerId, { x, y, btn: e.button, shift: e.shiftKey });
+    moved = 0;
+    stopSpin();
+    if (ptrs.size === 2) pinch = two();
+    stage.classList.add("drag");
+  });
+
+  stage.addEventListener("pointermove", e => {
+    const [x, y] = local(e);
+    const p = ptrs.get(e.pointerId);
+    if (!p) {
+      if (e.pointerType === "mouse") {
+        const h = hit(x, y);
+        if (h !== hov) { hov = h; show(h); frame(); }
+      }
+      return;
+    }
+    const dx = x - p.x, dy = y - p.y;
+    p.x = x; p.y = y;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 1) {
+      if (p.btn === 2 || p.shift) pan(dx, dy);
+      else {
+        cam.yaw -= dx * .006; cam.pitch += dy * .005; clampCam();
+        // швидкість обертання, згладжена, рад/мс
+        const dt = Math.max(1, e.timeStamp - (spin.last || e.timeStamp - 16));
+        const a = Math.min(1, dt / 50);
+        spin.yaw += (-dx * .006 / dt - spin.yaw) * a;
+        spin.pitch += (dy * .005 / dt - spin.pitch) * a;
+        spin.last = e.timeStamp;
+        // різкий ривок не повинен розкручувати модель дзиґою
+        spin.yaw = Math.max(-.003, Math.min(.003, spin.yaw));
+        spin.pitch = Math.max(-.002, Math.min(.002, spin.pitch));
+      }
+      if (moved > 6) quiet();
+    } else if (ptrs.size === 2 && pinch) {
+      stopSpin();
+      const q = two();
+      if (q.d > 0 && pinch.d > 0) cam.dist *= pinch.d / q.d;
+      pan(q.x - pinch.x, q.y - pinch.y);
+      clampCam(); pinch = q; quiet();
+    }
+    frame();
+  });
+
+  const up = e => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (!ptrs.size) stage.classList.remove("drag");
+    // відпустили після обертання: докручуємо, якщо рука ще рухалася
+    if (!ptrs.size && moved >= 6 && !still && !(p.btn === 2 || p.shift) && e.timeStamp - spin.last < 90) {
+      spin.on = true; spin.t = 0; frame();
+    } else if (!ptrs.size) stopSpin();
+    spin.last = 0;
+    if (moved < 6 && !ptrs.size && e.type === "pointerup") {
+      const h = hit(p.x, p.y);
+      if (h >= 0) pick(h);
+      else if (e.pointerType !== "mouse") { sel = -1; hov = -1; show(-1); frame(); }
+    }
+  };
+  stage.addEventListener("pointerup", up);
+  stage.addEventListener("pointercancel", up);
+  stage.addEventListener("pointerleave", e => {
+    if (e.pointerType === "mouse" && !ptrs.size && hov >= 0) { hov = -1; show(-1); frame(); }
+  });
+  stage.addEventListener("contextmenu", e => e.preventDefault());
+
+  // Коліщатко миші й щипок на тачпаді (Chrome, Firefox, Edge надсилають його як wheel з ctrlKey).
+  stage.addEventListener("wheel", e => {
+    e.preventDefault();
+    const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    zoom(Math.exp(Math.max(-1, Math.min(1, d * (e.ctrlKey ? .012 : .0015)))));
+    quiet();
+  }, { passive: false });
+
+  // Щипок на тачпаді в Safari.
+  let gs = 1;
+  stage.addEventListener("gesturestart", e => { e.preventDefault(); gs = 1; });
+  stage.addEventListener("gesturechange", e => {
+    e.preventDefault();
+    if (ptrs.size) return; // на сенсорному екрані щипок уже обробили pointer-події
+    zoom(gs / e.scale); gs = e.scale; quiet();
+  });
+  stage.addEventListener("gestureend", e => e.preventDefault());
+
+  stage.addEventListener("keydown", e => {
+    const m = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+    if (e.key === "+" || e.key === "=") { zoom(1 / 1.15); return; }
+    if (e.key === "-") { zoom(1.15); return; }
+    if (m === undefined) return;
+    e.preventDefault();
+    pick((sel < 0 ? 0 : sel) + m);
+  });
+
+  // ---------- Рік і мова ----------
+  const tag = y => (lang === "en" ? "en-" : "") + y;
+
+  function setYear(y, lg) {
+    lang = lg === "en" ? "en" : "uk";
+    const X = TX[lang];
+    if (!Y[y]) y = DEFAULT_YEAR;
+    yr = y;
+    document.documentElement.lang = lang;
+    document.title = X.doc;
+    $("ttl").textContent = X.title;
+    $("red").textContent = X.red;
+    hint.textContent = X.hint;
+    if ($("nogl")) $("nogl").textContent = X.nogl;
+    for (const k of ["f1", "f2", "f3"]) $(k).innerHTML = X[k];
+    yrs.setAttribute("aria-label", X.years);
+    stage.setAttribute("aria-label", X.stage);
+    yrs.innerHTML = YRS.map(v => `<a href="#${tag(v)}" data-y="${v}">${v}</a>`).join("");
+    const lk = $("lang");
+    lk.textContent = X.other;
+    lk.lang = lang === "en" ? "uk" : "en";
+    lk.href = "#" + (lang === "en" ? "" : "en-") + y;
+    const fl = $("flat");
+    fl.textContent = X.flat;
+    fl.href = "index.html#" + tag(y);
+
+    E = Y[y].E; sel = -1; hov = -1;
+    $("mn").textContent = `0 ${X.per}`;
+    $("mx").textContent = `${GMAX} ${X.per}`;
+    show(-1);
+    $("days").textContent = X.days(E.length, y);
+    yrs.querySelectorAll("a").forEach(a => {
+      if (+a.dataset.y === y) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    size(); build(); fit();
+    el = still ? Infinity : 0; t0 = 0;
+    frame();
+  }
+
+  const fromHash = () => {
+    const m = /^#(en)?-?(\d{4})?$/.exec(location.hash);
+    return m ? [m[2] ? +m[2] : DEFAULT_YEAR, m[1] || "uk"] : [DEFAULT_YEAR, "uk"];
+  };
+  window.addEventListener("hashchange", () => setYear(...fromHash()));
+  setYear(...fromHash());
+  new ResizeObserver(() => { size(); frame(); }).observe(stage);
+})();
+</script>
+</body>
+</html>
